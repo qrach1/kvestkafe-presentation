@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Меню Квесткафе</title>
+<meta name="claude:search" content="Интерактивная презентация квест-кафе во Владивостоке в стиле ретро-аркады: слайды-уровни про аренду, квесткомнаты, VR, Квестории, программы и праздники под ключ. Внутри фильтр игр по возрасту, квиз подбора квеста, калькулятор праздника и пасхалка с пиксельными монстрами. Похоже на меню детского праздничного центра или лендинг-презентацию.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Nunito:wght@400;700;800&family=Press+Start+2P&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE праздник: меню для родителей, компаний и партнёров, весело, но с точными ценами
+   IDEA аркадный автомат: слайды - уровни, HUD со счётом, выбор уровня, жетоны вместо цен
+   PICTURE пиксельный экран автомата: монстрик идёт по кирпичам под предметами из квестов
+   COLOUR горчичная рамка меню, кремовый лист, тёмно-синие экраны-результаты, коралловый акцент
+   TYPE Unbounded в заголовках, Nunito в тексте, Press Start 2P для HUD, Caveat для пометок
+   LAYOUT ноутбук: лист в горчичной рамке и слайды вбок; телефон: рамка тоньше, всё в одну колонку */
+:root{color-scheme:light;--frame:#D6AF3F;--frame-d:#C29A2C;--paper:#FFF8E9;--card:#FFFDF8;--ink:#1B3454;--ink-2:#4A5B74;--coral:#E8592F;--coral-d:#C9471F;--peach:#FAB997;--sand:#F6E7BE;--line:#EADFC4;--gold:#F4C542}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow:hidden;background:var(--frame) radial-gradient(circle at 6px 6px,var(--frame-d) 2px,transparent 2.6px) 0 0/24px 24px}
+h1,h2,h3{font-family:Unbounded,Nunito,sans-serif;margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,3.5vw,46px);font-weight:800;color:var(--coral)}
+h3{font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
+p{margin:0}
+.lead{font-size:17px;max-width:62ch;margin-top:12px;color:var(--ink-2)}
+.pix{font-family:'Press Start 2P',monospace}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.nw{white-space:nowrap}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 clamp(8px,1.6vw,22px)}
+.hud{display:flex;align-items:center;gap:10px;padding:8px 2px;min-height:60px}
+.lvl{font:12px/1.4 'Press Start 2P',monospace;background:var(--paper);border:3px solid var(--ink);border-radius:8px;padding:8px 9px;white-space:nowrap}
+.lvl-name{font:800 17px/1.2 Nunito,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-r{margin-left:auto;display:flex;gap:8px}
+.hbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.hbtn:active{transform:translate(3px,3px);box-shadow:none}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--paper);border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 rgba(27,52,84,.28);overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;display:flex;flex-direction:column;padding:clamp(20px,3vw,42px) clamp(16px,4vw,56px)}
+.in{margin:auto;width:100%;max-width:1180px;position:relative}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 2px 12px}
+.arr{width:52px;height:44px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center}
+.arr:disabled{opacity:.4;cursor:default}
+.arr svg{width:18px;height:18px}
+.prog{flex:1;display:flex;gap:4px}
+.prog button{flex:1;height:30px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.prog button::before{content:'';position:absolute;inset:8px 0;border:2px solid var(--ink);border-radius:3px;background:var(--paper)}
+.prog button.done::before{background:var(--gold)}
+.prog button.on::before{background:var(--coral);inset:5px 0}
+.keys{font-size:14px;font-weight:700;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font:800 16px/1.15 Nunito,sans-serif;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;text-decoration:none;text-align:center}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.go{background:var(--coral-d);color:#fff}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:18px;box-shadow:5px 5px 0 rgba(27,52,84,.16);position:relative;z-index:1}
+.res{background:var(--ink);color:#fff;border-radius:16px;padding:18px 20px;box-shadow:5px 5px 0 rgba(27,52,84,.25);position:relative;z-index:1}
+.res small,.res .sub{color:#C9D4E5;font-size:15px}
+.big{display:block;font:800 clamp(32px,4.4vw,56px)/1.05 Unbounded,sans-serif;letter-spacing:-.03em;white-space:nowrap;color:var(--gold)}
+.seg{display:inline-flex;flex-wrap:wrap;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{min-height:44px;padding:8px 14px;border:0;background:transparent;font:800 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:3px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.step{display:inline-flex;align-items:center;border:3px solid var(--ink);border-radius:12px;background:var(--card)}
+.step button{width:44px;height:44px;border:0;background:transparent;font:800 22px/1 Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.step output{min-width:6.4em;text-align:center;font:800 16px Nunito,sans-serif;white-space:nowrap}
+.ctls{display:flex;flex-wrap:wrap;gap:14px 18px;margin:20px 0}
+.ctl{display:grid;gap:6px;align-content:start;justify-items:start}
+.ctl>span{font-weight:800;font-size:15px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;cursor:pointer}
+.chk input{flex:none;width:22px;height:22px;accent-color:var(--coral-d)}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--sand);font:800 13px/1.4 Nunito,sans-serif;white-space:nowrap}
+.tag.age{background:var(--peach)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.note{font-size:14px;color:var(--ink-2)}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.list li{display:flex;gap:10px;align-items:flex-start}
+.list li::before{content:'';flex:none;width:9px;height:9px;margin-top:8px;background:var(--coral);box-shadow:2px 2px 0 var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.mon{position:absolute;z-index:0;padding:0;border:0;background:none;cursor:pointer;line-height:0;transition:transform .2s}
+.mon:hover{transform:translateY(-5px) rotate(-6deg)}
+.mon.got{animation:pop .45s forwards}
+@keyframes pop{to{transform:translateY(-36px) scale(1.5);opacity:0}}
+.px{display:block}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lvl-name,.keys{display:none}.hbtn .lbl{display:none}.slide{padding:20px 16px 28px}.prog{gap:2px}.arr{width:46px}}
+</style>
+<div class="app">
+<header class="hud">
+<span class="lvl" id="lvl">УР 1/16</span><span class="lvl-name" id="lvlName">Старт</span>
+<div class="hud-r">
+<button class="hbtn" id="monBtn" type="button" aria-label="Пойманные монстры, подсказка"><i data-s="monster" data-px="2"></i><span id="monN">0/5</span></button>
+<button class="hbtn" id="lvBtn" type="button"><i data-s="gamepad" data-px="2"></i><span class="lbl">Уровни</span></button>
+</div>
+</header>
+<main class="deck" id="deck" aria-roledescription="презентация">
+
+<section class="slide" id="start" data-name="Старт" aria-label="Старт">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);grid-template-areas:"t p" "c p";gap:0 clamp(24px,4vw,60px);align-items:center}
+.hero-t{grid-area:t;align-self:end}.hero-c{grid-area:c;align-self:start}.hero-p{grid-area:p}
+.logo{width:min(320px,78%);height:auto;display:block;margin-bottom:22px}
+.hero h1{font-size:clamp(34px,4.8vw,62px);font-weight:800;color:var(--coral)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+.stat b{display:block;font:800 clamp(20px,2.1vw,27px)/1.1 Unbounded,sans-serif}
+.stat span{font-size:14px;color:var(--ink-2)}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.hint{font-size:24px;line-height:1.15;margin-top:18px;color:var(--coral-d)}
+.cab{background:#10223D;border:3px solid var(--ink);border-radius:24px;padding:14px 14px 12px;box-shadow:7px 7px 0 rgba(27,52,84,.3)}
+.cab svg{display:block;width:100%;height:auto;border-radius:12px}
+.blink{color:var(--gold);font:12px/1.6 'Press Start 2P',monospace;text-align:center;margin-top:10px;animation:bl 1.2s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+#scene .walk{animation:walk 9s steps(36) infinite alternate}
+@keyframes walk{to{transform:translateX(104px)}}
+#scene .bob{animation:bob 1.4s steps(3) infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+#scene .tw{animation:bl 1.8s steps(2) infinite}
+#scene .f1{animation:fa .5s steps(1,end) infinite}
+#scene .f2{opacity:0;animation:fb .5s steps(1,end) infinite}
+@keyframes fa{50%{opacity:0}}
+@keyframes fb{50%{opacity:1}}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "p" "c"}.hero-p{margin:20px 0 4px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="in hero">
+<div class="hero-t">
+<img class="logo" src="data:image/webp;base64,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" alt="Квесткафе" width="408" height="84">
+<h1>Квесты, VR и праздники под ключ</h1>
+<p class="lead">Меню Квесткафе: чем заняться и сколько стоит. Дни рождения детей и взрослых, классы, компании друзей и корпоративы во Владивостоке.</p>
+</div>
+<div class="hero-p"><div class="cab"><svg id="scene" viewBox="0 0 128 96" shape-rendering="crispEdges" role="img" aria-label="Пиксельный монстрик гуляет под парящими ключом, VR-шлемом, лупой и тортом"></svg><p class="blink">ЖМИ СТАРТ</p></div></div>
+<div class="hero-c">
+<div class="stats">
+<div class="stat"><b>2 зала</b><span>до 15 и больше</span></div>
+<div class="stat"><b>100+</b><span>игр в VR-шлемах</span></div>
+<div class="stat"><b>30+</b><span>сценариев Квестории</span></div>
+<div class="stat"><b>до 120</b><span>игроков в одной игре</span></div>
+</div>
+<div class="cta"><button class="btn go" type="button" data-next>Старт</button><a class="btn" href="#karta" data-go="karta">Выбрать уровень</a></div>
+<p class="hint hand">На уровнях прячутся 5 пиксельных монстров. Поймайте всех и получите кодовое слово!</p>
+</div>
+</div>
+</section>
+
+<section class="slide" id="karta" data-name="Выбор уровня" aria-label="Выбор уровня">
+<style>
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.tile{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:center;padding:14px 16px;background:var(--card);border:3px solid var(--ink);border-radius:14px;color:var(--ink);text-decoration:none;box-shadow:4px 4px 0 rgba(27,52,84,.18);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.tile i{grid-row:span 2;display:grid;place-items:center;width:64px;height:64px;background:var(--sand);border-radius:10px}
+.tile b{font:600 17px/1.2 Unbounded,sans-serif}
+.tile span{font-size:15px;color:var(--ink-2)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.tools a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:800}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.tiles{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<h2>Выберите уровень</h2>
+<p class="lead">Девять направлений и четыре инструмента. Нажмите на любое, чтобы перейти.</p>
+<div class="tiles">
+<a class="tile" href="#arenda" data-go="arenda"><i data-s="house" data-px="4"></i><b>Аренда кафе</b><span>2 зала, от 1 800 ₽ в час</span></a>
+<a class="tile" href="#komnaty" data-go="komnaty"><i data-s="key" data-px="4"></i><b>Квесткомнаты</b><span>3 сюжета, 2-6 игроков, 7+</span></a>
+<a class="tile" href="#vr" data-go="vr"><i data-s="vr" data-px="4"></i><b>VR</b><span>хоррор-трилогия и 100+ игр</span></a>
+<a class="tile" href="#kvestorii" data-go="kvestorii"><i data-s="mask" data-px="4"></i><b>Квестории</b><span>ролевые игры на 7-120 человек</span></a>
+<a class="tile" href="#pakety" data-go="pakety"><i data-s="gift" data-px="4"></i><b>5 вариантов праздника</b><span>от 7 000 ₽ за группу</span></a>
+<a class="tile" href="#pod-klyuch" data-go="pod-klyuch"><i data-s="cake" data-px="4"></i><b>Праздник под ключ</b><span>3-4 часа, всё включено</span></a>
+<a class="tile" href="#kvesty" data-go="kvesty"><i data-s="rocket" data-px="4"></i><b>Квесты по кафе</b><span>4 сюжета, до 30 игроков</span></a>
+<a class="tile" href="#katalog" data-go="katalog"><i data-s="star" data-px="4"></i><b>Все игры</b><span>фильтр по возрасту и группе</span></a>
+<a class="tile" href="#detektivy" data-go="detektivy"><i data-s="magn" data-px="4"></i><b>Детективы и город</b><span>до 100 игроков и центр города</span></a>
+</div>
+<div class="tools">
+<a href="#kviz" data-go="kviz">Подобрать квест за 4 вопроса</a>
+<a href="#kalkulyator" data-go="kalkulyator">Посчитать праздник</a>
+<a href="#kompanii" data-go="kompanii">Компаниям и школам</a>
+<a href="#partnery" data-go="partnery">Партнёрам</a>
+</div>
+</div>
+</section>
+
+<section class="slide" id="arenda" data-name="Аренда кафе" aria-label="Аренда кафе">
+<style>
+.inc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:12px}
+.rules{margin-top:16px;background:var(--sand);border-color:var(--frame-d)}
+.rules .hand{font-size:28px;line-height:1;color:var(--coral-d)}
+.rules .list{margin-top:8px}
+.ptab{display:grid;grid-template-columns:auto auto auto;gap:6px 18px;margin-top:14px;font-size:15px;justify-content:start}
+.ptab b{font-weight:800}
+.ptab span{text-align:right;white-space:nowrap}
+@media(max-width:480px){.inc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in two">
+<div>
+<h2>Аренда кафе</h2>
+<p class="lead">До 15 человек, считая детей и взрослых, хватит одного зала. Больше 15 нужны оба.</p>
+<div class="ctls">
+<div class="ctl"><span>Гостей всего</span><div class="step" data-k="a.g" data-min="1" data-max="60" data-v="12" data-pl="гость|гостя|гостей"><button type="button" data-d="-1" aria-label="Меньше гостей">−</button><output>12</output><button type="button" data-d="1" aria-label="Больше гостей">+</button></div></div>
+<div class="ctl"><span>День</span><div class="seg" data-k="a.d" role="group" aria-label="День"><button type="button" data-v="wd" aria-pressed="true">Будни</button><button type="button" data-v="we" aria-pressed="false">Выходные</button></div></div>
+<div class="ctl"><span>Сколько часов</span><div class="step" data-k="a.h" data-min="1" data-max="8" data-v="3" data-u=" ч"><button type="button" data-d="-1" aria-label="Меньше часов">−</button><output>3</output><button type="button" data-d="1" aria-label="Больше часов">+</button></div></div>
+</div>
+<div class="res" aria-live="polite"><small id="a-hall">Подойдёт 1 зал</small><span class="big" id="a-sum">5 400 ₽</span><span class="sub" id="a-how"></span></div>
+<div class="ptab"><b>Цена за час</b><b>будни</b><b>выходные</b><span style="text-align:left">1 зал</span><span>1 800 ₽</span><span>2 200 ₽</span><span style="text-align:left">2 зала</span><span>3 500 ₽</span><span>4 000 ₽</span></div>
+</div>
+<div>
+<div class="card">
+<h3>Уже входит в аренду</h3>
+<ul class="list inc"><li>настолки</li><li>теннис</li><li>футбол и хоккей</li><li>приставки</li><li>караоке</li><li>посуда и скатерти</li><li>вода и чай</li><li>все игры на территории, кроме квестов</li></ul>
+</div>
+<div class="card rules">
+<p class="hand">Важно</p>
+<ul class="list">
+<li>Сняли 1 зал, а пришло больше 15 человек? Оплата будет как за оба зала.</li>
+<li>Квесты и программы в кафе для 7 человек и больше: аренда оплачивается и на время игры. Это «Один из нас», развлекательные программы, «Супершпионы», «Игра в кальмара», детективы и Квестории.</li>
+<li>Можно и без аренды: проведём квест на вашей территории по цене из меню.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="komnaty" data-name="Квесткомнаты" aria-label="Квесткомнаты">
+<style>
+.story{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;align-items:start;margin-top:16px;min-height:190px}
+.story i{display:grid;place-items:center;width:88px;height:88px;background:var(--sand);border-radius:12px}
+.story p{margin-top:8px}
+.v90{margin-top:10px;font-size:15px;color:var(--ink-2)}
+.adds{display:grid;gap:10px;margin-top:16px}
+.add{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:start;padding:12px 14px;border:3px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.add:has(input:checked){border-color:var(--ink);background:#FFF3DA}
+.add input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--coral-d)}
+.add b{font-weight:800}
+.add span{grid-column:2;font-size:14px;color:var(--ink-2)}
+#mon1{top:-6px;right:18px}
+@media(max-width:520px){.story{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in two">
+<div>
+<h2>Квесткомнаты</h2>
+<p class="lead">Закрытая комната, час или полтора на разгадку. С 7 лет, от 2 до 6 игроков.</p>
+<div class="seg" data-k="r.q" role="group" aria-label="Квест" style="margin-top:18px"><button type="button" data-v="0" aria-pressed="true">Частная школа</button><button type="button" data-v="1" aria-pressed="false">Сокровища Майя</button><button type="button" data-v="2" aria-pressed="false">Майнкрафт</button></div>
+<div style="position:relative;margin-top:10px;display:flow-root">
+<button class="mon" id="mon1" data-m="1" type="button" aria-label="Пиксельный монстр"><i data-s="monster" data-px="3"></i></button>
+<div class="card story"><i id="r-ico" data-s="key" data-px="5"></i><div><h3 id="r-name">Частная школа</h3><div class="tags" style="margin-top:8px"><span class="tag age">7+</span><span class="tag">2-6 игроков</span><span class="tag">60 или 90 мин</span></div><p id="r-text"></p><p class="v90" id="r-90"></p></div></div>
+</div>
+</div>
+<div>
+<div class="ctls" style="margin-top:0">
+<div class="ctl"><span>Длительность</span><div class="seg" data-k="r.t" role="group" aria-label="Длительность"><button type="button" data-v="60" aria-pressed="true">60 мин</button><button type="button" data-v="90" aria-pressed="false">90 мин</button></div></div>
+<div class="ctl"><span>Игроков</span><div class="step" data-k="r.p" data-min="2" data-max="6" data-v="4" data-pl="игрок|игрока|игроков"><button type="button" data-d="-1" aria-label="Меньше игроков">−</button><output>4</output><button type="button" data-d="1" aria-label="Больше игроков">+</button></div></div>
+</div>
+<div class="res" aria-live="polite"><small>Стоимость игры</small><span class="big" id="r-sum">4 000-5 500 ₽</span><span class="sub" id="r-how"></span></div>
+<div class="adds">
+<label class="add"><input type="radio" name="radd" value="0" checked><b>Без дополнений</b><span>только игра</span></label>
+<label class="add"><input type="radio" name="radd" value="1000"><b>Расширенная игра, +1 000 ₽</b><span>тематическое видеоприглашение, дипломы, антураж для участников</span></label>
+<label class="add"><input type="radio" name="radd" value="5000"><b>Премиум, +5 000 ₽</b><span>фотограф или видеограф до часа, именные видеоприглашения, дипломы, антураж, мини-задание про именинника</span></label>
+</div>
+<p class="note" style="margin-top:10px">Точную цену внутри диапазона назовёт администратор.</p>
+</div>
+</div>
+</section>
+
+<section class="slide" id="vr" data-name="Виртуальная реальность" aria-label="Виртуальная реальность">
+<style>
+.chain{display:grid;gap:12px;margin-top:18px}
+.part{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:#10223D;color:#fff;border-radius:14px;padding:14px 16px;border:3px solid var(--ink);position:relative}
+.part .pix{grid-row:span 2;color:var(--gold);font-size:13px;line-height:1.5;text-align:center;width:52px}
+.part b{font:600 17px/1.2 Unbounded,sans-serif}
+.part span{color:#C9D4E5;font-size:15px}
+.part+.part::before{content:'';position:absolute;left:40px;top:-15px;width:6px;height:15px;background:var(--gold)}
+.genres{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#mon2{bottom:-20px;left:-8px;transform:rotate(-12deg)}
+</style>
+<div class="in two">
+<div>
+<h2>Виртуальная реальность</h2>
+<p class="lead">Хоррор-трилогия «История Эми»: три жутких приключения, одна загадочная история.</p>
+<div class="tags" style="margin-top:14px"><span class="tag age">12+</span><span class="tag">2-4 игрока</span><span class="tag">до 60 мин</span><span class="tag">4 000-4 500 ₽</span></div>
+<div class="chain">
+<div class="part"><span class="pix">1</span><b>Кукольный дом</b><span>Среди кукол и страшных воспоминаний раскройте тайны Эми.</span></div>
+<div class="part"><span class="pix">2</span><b>Тюрьма</b><span>Выберитесь из плена доктора Джейкоба.</span></div>
+<div class="part"><span class="pix">3</span><b>Лаборатория</b><span>Исследуйте секретный комплекс и найдите путь к спасению.</span></div>
+</div>
+</div>
+<div style="position:relative">
+<button class="mon" id="mon2" data-m="2" type="button" aria-label="Пиксельный монстр"><i data-s="monster" data-px="3"></i></button>
+<div class="card">
+<h3>Свободная игра в шлемах</h3>
+<p style="margin-top:8px">Больше 100 игр. Можно взять до 6 шлемов сразу.</p>
+<div class="ctls">
+<div class="ctl"><span>Шлемов</span><div class="step" data-k="v.h" data-min="1" data-max="6" data-v="2" data-pl="шлем|шлема|шлемов"><button type="button" data-d="-1" aria-label="Меньше шлемов">−</button><output>2</output><button type="button" data-d="1" aria-label="Больше шлемов">+</button></div></div>
+<div class="ctl"><span>Время</span><div class="seg" data-k="v.t" role="group" aria-label="Время"><button type="button" data-v="30" aria-pressed="false">30 мин</button><button type="button" data-v="60" aria-pressed="true">1 час</button></div></div>
+</div>
+<div class="res" aria-live="polite"><small>К оплате</small><span class="big" id="v-sum">2 400 ₽</span><span class="sub" id="v-how"></span></div>
+<p class="note" style="margin-top:14px">1 200 ₽ за час или 700 ₽ за полчаса на один шлем.</p>
+<h3 style="margin-top:16px">Жанры</h3>
+<div class="genres" id="genres"></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="kvestorii" data-name="Квестории" aria-label="Квестории">
+<style>
+.qf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.qf div{border-left:6px solid var(--coral);padding:2px 0 2px 12px}
+.qf b{display:block;font:800 clamp(20px,2vw,26px)/1.15 Unbounded,sans-serif}
+.qf span{font-size:14px;color:var(--ink-2)}
+.qs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.qs .card{display:grid;gap:8px;align-content:start}
+.qs p{font-size:15px}
+.qlink{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:20px}
+@media(max-width:980px){.qs,.qf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.qs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<h2>Квестории: каждый игрок получает роль</h2>
+<p class="lead">Зрители становятся героями детектива, вестерна или мистического триллера. У каждого своя роль и свои цели, а историю двигают сами игроки. Квесткафе представляет «Квесторию» во Владивостоке эксклюзивно.</p>
+<div class="qf">
+<div><b>30+</b><span>сценариев для детей, взрослых и корпоративов</span></div>
+<div><b>7-120</b><span>участников</span></div>
+<div><b>90-120 мин</b><span>длится игра</span></div>
+<div><b class="nw">от 10 000 ₽</b><span>за группу до 10 человек</span></div>
+</div>
+<div class="qs">
+<div class="card"><i data-s="rocket" data-px="4"></i><h3>Остаться в живых</h3><div class="tags"><span class="tag age">8+</span><span class="tag">от 6 человек</span></div><p>Добывать ресурсы, крафтить предметы и разгадать тайну острова, где высадились инопланетяне.</p></div>
+<div class="card"><i data-s="star" data-px="4"></i><h3>Школа магии</h3><div class="tags"><span class="tag age">8+</span><span class="tag">от 6 человек</span></div><p>Наши дни, школа с факультетами Огня и Воды. Когда-то на её месте жил дракон.</p></div>
+<div class="card"><i data-s="hour" data-px="4"></i><h3>Ночь в музее</h3><div class="tags"><span class="tag age">11+</span><span class="tag">120 мин</span></div><p>Музей закрыт, свет погашен, а экспонаты покидают витрины и принимаются за дела.</p></div>
+<div class="card"><i data-s="pin" data-px="4"></i><h3>Где-то на Диком Западе</h3><div class="tags"><span class="tag age">11+</span><span class="tag">120 мин</span></div><p>Ковбои, шериф и индейцы. Кто убил певицу, что задумал Чёрный Билл и как сварить Панацею?</p></div>
+</div>
+<div class="qlink"><a class="btn" href="https://vlad.questoria.ru" target="_blank" rel="noopener">Все сюжеты и отзывы</a><span class="note">vlad.questoria.ru</span></div>
+</div>
+</section>
+
+<section class="slide" id="pakety" data-name="5 вариантов праздника" aria-label="5 вариантов праздника">
+<style>
+.pks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pk{display:flex;flex-direction:column;gap:10px}
+.pk h3{font-size:16px}
+.pk .pp{font:800 clamp(22px,2.2vw,28px)/1.1 Unbounded,sans-serif;white-space:nowrap}
+.pk .pp small{display:block;white-space:normal;font:700 13px Nunito,sans-serif;color:var(--ink-2);margin-top:4px}
+.meter{height:12px;border:2px solid var(--ink);border-radius:3px;background:var(--paper)}
+.meter i{display:block;height:100%;background:repeating-linear-gradient(90deg,var(--coral) 0 8px,var(--coral-d) 8px 10px)}
+.pk .list{font-size:14px;gap:5px}
+.pk .list li::before{margin-top:6px;width:7px;height:7px}
+.pk .more{font-size:14px;color:var(--ink-2);margin-top:auto}
+.pk .more a{color:var(--coral-d);font-weight:800}
+.pk .btn{min-height:44px;padding:8px 10px;font-size:15px}
+.pk.hot{background:#FFF3DA}
+#mon3{top:-18px;left:50%}
+@media(max-width:1100px){.pks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.pks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.pks{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<div class="head"><div><h2>5 вариантов праздника</h2><p class="lead">Для развлекательных программ и квестов по кафе. Цена за группу. У большинства программ пакет от 10 человек, у части квестов от 5.</p></div>
+<div class="seg" data-k="pk.d" role="group" aria-label="День"><button type="button" data-v="wd" aria-pressed="true">Будни</button><button type="button" data-v="we" aria-pressed="false">Выходные</button></div></div>
+<div style="position:relative">
+<button class="mon" id="mon3" data-m="3" type="button" aria-label="Пиксельный монстр"><i data-s="monster" data-px="3"></i></button>
+<div class="pks" id="pks"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="pod-klyuch" data-name="Праздник под ключ" aria-label="Праздник под ключ">
+<style>
+.pc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.hours{display:flex;gap:4px;margin:12px 0 4px}
+.hours i{width:34px;height:16px;background:var(--gold);border:2px solid var(--ink);border-radius:3px}
+.pc .pr{font:800 clamp(24px,2.6vw,34px)/1.1 Unbounded,sans-serif;white-space:nowrap}
+.pc .list{margin-top:14px}
+.plus{color:var(--coral-d);font-weight:800}
+.x2{margin-top:18px}
+</style>
+<div class="in">
+<h2>Праздник под ключ</h2>
+<p class="lead">Зал, игры, ведущий, VR и подарки гостям в одном пакете. Цена за группу до 10 человек.</p>
+<div class="two" style="margin-top:22px">
+<div class="card pc"><div class="top"><div><h3>«Мини»</h3><div class="hours" aria-label="3 часа"><i></i><i></i><i></i></div><span class="note">3 часа</span></div><div style="text-align:right"><div class="pr">30 000 ₽</div><span class="note nw">32 500 ₽ в выходные</span><br><span class="note nw">около 3 000 ₽ на гостя</span></div></div>
+<ul class="list"><li>3 часа в одном зале до 15 гостей: посуда, вода, чай, кофе, игры в залах</li><li>1 час игры на выбор: развлекательная программа, квест по кафе или 2 квесткомнаты</li><li>видеоприглашения и дипломы каждому участнику</li><li>тематический реквизит под программу</li><li>игра про именинника</li><li>персональный ведущий до 1 часа</li><li>VR: 4 часа игры в шлемах на всех гостей, можно подарками</li></ul></div>
+<div class="card pc"><div class="top"><div><h3>«Макси»</h3><div class="hours" aria-label="4 часа"><i></i><i></i><i></i><i></i></div><span class="note">4 часа</span></div><div style="text-align:right"><div class="pr">58 000 ₽</div><span class="note nw">62 000 ₽ в выходные</span><br><span class="note nw">около 5 800 ₽ на гостя</span></div></div>
+<ul class="list"><li>всё, что в «Мини», но 4 часа в зале</li><li><span class="plus">в два раза больше игр:</span> 2 программы, 2 квеста или 4 квесткомнаты, можно сочетать, например 1 программа и 2 квесткомнаты</li><li><span class="plus">серебряное шоу</span></li><li><span class="plus">профессиональный фотограф на 2 часа</span></li><li>видеоприглашения, дипломы, реквизит, игра про именинника, ведущий и VR</li></ul></div>
+</div>
+<p class="note x2">Программы «Роблокс», «Челлендж-пати», «Лабубу», «Цветная вечеринка» и «А4 челлендж» в пакетах под ключ идут с доплатой 2 000 ₽.</p>
+<div style="margin-top:14px"><button class="btn go" type="button" data-pack="mini">Посчитать свой праздник</button></div>
+</div>
+</section>
+
+<section class="slide" id="kvesty" data-name="Квесты по кафе" aria-label="Квесты по территории кафе">
+<style>
+.kq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.kq .card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 14px;align-content:start}
+.kq .card>i{grid-row:span 4;display:grid;place-items:center;width:72px;height:72px;background:var(--sand);border-radius:10px}
+.kq p{font-size:15px}
+.kq .pr{font-weight:800;font-size:15px}
+@media(max-width:760px){.kq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.kq .card{grid-template-columns:minmax(0,1fr)}.kq .card>i{grid-row:auto}}
+</style>
+<div class="in">
+<h2>Квесты по территории кафе</h2>
+<p class="lead">Игра идёт по всему кафе, а не в одной комнате. Цена по пакетам из «5 вариантов праздника», а ещё любой из них можно провести у вас.</p>
+<div class="kq">
+<div class="card"><i data-s="rocket" data-px="5"></i><h3>Один из нас</h3><div class="tags"><span class="tag age">8+</span><span class="tag">4-12 игроков</span><span class="tag">60 мин</span></div><p>Космический квест: восстановите корабль и найдите предателя.</p><p class="pr">пакет от 5 человек</p></div>
+<div class="card"><i data-s="magn" data-px="5"></i><h3>Супершпионы</h3><div class="tags"><span class="tag age">9+</span><span class="tag">4-15 игроков</span><span class="tag">60 мин</span></div><p>Информатор сбежал и оставил записку: новый адрес узнаете, если пройдёте все испытания. Команды по 2-5 человек, до трёх команд сразу.</p><p class="pr">пакет от 5 человек</p></div>
+<div class="card"><i data-s="monster" data-px="5"></i><h3>Спаси мир от Изнанки</h3><div class="tags"><span class="tag age">8+</span><span class="tag">4-15 игроков</span><span class="tag">60 мин</span></div><p>По мотивам популярного сериала: путешествие в Изнанку, демогоргоны и Векна, шифры и командные задания.</p><p class="pr">пакет от 10 человек + 2 000 ₽</p></div>
+<div class="card"><i data-s="hour" data-px="5"></i><h3>Тайны Гравити Фоллз</h3><div class="tags"><span class="tag age">10+</span><span class="tag">2-30 игроков</span><span class="tag">80 мин</span></div><p>Детективный квест. У Макгакета пропало изобретение вместе с сейфом, Зус и Венди стали восковыми статуями. Шериф не справился. А вы?</p><p class="pr">пакет от 5 человек, до 5 в команде</p></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="katalog" data-name="Все игры" aria-label="Все игры с фильтром">
+<style>
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.fl button{min-height:44px;padding:8px 14px;border:3px solid var(--ink);border-radius:999px;background:var(--card);font:800 15px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.fl button[aria-pressed=true]{background:var(--ink);color:#fff}
+.cnt{font:800 17px Nunito,sans-serif;margin:14px 0}
+.cnt b{color:var(--coral-d)}
+.its{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+.it{display:flex;flex-direction:column;gap:8px;padding:14px}
+.it .ih{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.it p{font-size:14px;color:var(--ink-2)}
+.it .pr{margin-top:auto;font-weight:800;font-size:14px}
+.empty{padding:28px;text-align:center;border:3px dashed var(--line);border-radius:16px}
+#mon4{right:12px;top:-26px}
+</style>
+<div class="in">
+<h2>Все игры: подберите по возрасту</h2>
+<div class="ctls" style="margin-bottom:4px">
+<div class="ctl"><span>Возраст игроков</span><div class="step" data-k="k.a" data-min="5" data-max="18" data-v="9" data-u=" лет" data-top="взрослые"><button type="button" data-d="-1" aria-label="Младше">−</button><output>9</output><button type="button" data-d="1" aria-label="Старше">+</button></div></div>
+<div class="ctl"><span>Сколько игроков</span><div class="step" data-k="k.n" data-min="1" data-max="120" data-v="10" data-big="20" data-pl="человек|человека|человек"><button type="button" data-d="-1" aria-label="Меньше игроков">−</button><output>10</output><button type="button" data-d="1" aria-label="Больше игроков">+</button></div></div>
+</div>
+<div class="fl" id="fl" role="group" aria-label="Формат"></div>
+<p class="cnt" aria-live="polite" id="cnt"></p>
+<div style="position:relative">
+<button class="mon" id="mon4" data-m="4" type="button" aria-label="Пиксельный монстр"><i data-s="monster" data-px="3"></i></button>
+<div class="its" id="its"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="detektivy" data-name="Детективы и город" aria-label="Детективы и городские квесты">
+<style>
+.dt{display:grid;gap:12px;margin-top:14px}
+.dt .card p{font-size:15px;margin-top:8px}
+.city .res{margin-top:14px}
+</style>
+<div class="in">
+<h2>Детективы и городские квесты</h2>
+<div class="two" style="margin-top:20px">
+<div>
+<h3>Детективные квесты</h3>
+<div class="tags" style="margin-top:8px"><span class="tag">90 мин</span><span class="tag">2-100 участников</span><span class="tag">команды по 2-5</span></div>
+<div class="dt">
+<div class="card"><div class="tags"><span class="tag age">13+</span></div><h3 style="margin-top:8px">Убийство в галерее Серпентайн</h3><p>Лондон, 2002 год. В день открытия выставки галерею ограбили, а художника Гаспара Серрано нашли мёртвым в собственной машине.</p></div>
+<div class="card"><div class="tags"><span class="tag age">18+</span></div><h3 style="margin-top:8px">Преступление века</h3><p>Дом миллионера Салливана: сгоревшая библиотека, украденные изумруды и съёмочная группа, которую нашли мёртвой в постелях.</p></div>
+</div>
+</div>
+<div class="city">
+<h3>Пешие квесты по городу</h3>
+<div class="tags" style="margin-top:8px"><span class="tag age">9+</span><span class="tag">2-5 в команде</span><span class="tag">команд сколько угодно</span></div>
+<ul class="list" style="margin-top:14px">
+<li><span><b>«Сокровища Владивостока».</b> Карта, инструкции и гонка до клада. Старт у кинотеатра «Океан», игра в центре, 60-120 минут.</span></li>
+<li><span><b>«Обитель Зла».</b> Вирус превратил горожан в зомби, спасёт только антидот. 2-3 километра, старт от Квесткафе.</span></li>
+</ul>
+<div class="ctls">
+<div class="ctl"><span>Команд</span><div class="step" data-k="ct.t" data-min="1" data-max="30" data-v="3" data-pl="команда|команды|команд"><button type="button" data-d="-1" aria-label="Меньше команд">−</button><output>3</output><button type="button" data-d="1" aria-label="Больше команд">+</button></div></div>
+<label class="chk"><input type="checkbox" data-k="ct.s"> Сопровождающий, +1 000 ₽ на команду</label>
+</div>
+<div class="res" aria-live="polite"><small>6 000 ₽ за команду</small><span class="big" id="ct-sum">18 000 ₽</span><span class="sub" id="ct-how"></span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="kviz" data-name="Подбор квеста" aria-label="Квиз: какой квест вам подходит">
+<style>
+.qz{max-width:820px;margin:auto}
+.qbar{display:flex;gap:6px;margin:18px 0}
+.qbar i{flex:1;height:14px;border:2px solid var(--ink);border-radius:3px;background:var(--paper)}
+.qbar i.on{background:var(--coral)}
+.qq{font:600 clamp(20px,2.4vw,28px)/1.2 Unbounded,sans-serif;margin:6px 0 18px}
+.qo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qo .btn{justify-content:flex-start;min-height:60px;font-size:17px;text-align:left}
+.qr{display:grid;gap:12px}
+.qr .card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 14px;align-items:start}
+.qr .card>i{grid-row:span 3;display:grid;place-items:center;width:64px;height:64px;background:var(--sand);border-radius:10px}
+.qr .why{font-size:15px;color:var(--ink-2)}
+.qact{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+@media(max-width:560px){.qo{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in qz">
+<h2>Какой квест вам подходит?</h2>
+<p class="lead">Четыре вопроса, и автомат выдаст три подходящие игры из меню.</p>
+<div id="qz"></div>
+</div>
+</section>
+
+<section class="slide" id="kalkulyator" data-name="Калькулятор праздника" aria-label="Калькулятор праздника">
+<style>
+.cl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.cl .ctls{margin:16px 0 0}
+.cl .res{position:sticky;top:0}
+.rl{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+.rl li{display:flex;justify-content:space-between;gap:12px;border-top:1px dashed #3E5A80;padding-top:6px}
+.rl li span:last-child{white-space:nowrap;font-weight:800}
+.rn{margin-top:12px;display:grid;gap:6px;font-size:14px;color:#F6D7C6}
+.cpy{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cpy .btn{box-shadow:4px 4px 0 #0B1830;border-color:#0B1830}
+#cpyBox{width:100%;min-height:120px;margin-top:10px;font:14px/1.4 Nunito,sans-serif;border-radius:10px;padding:10px}
+@media(max-width:860px){.cl{grid-template-columns:minmax(0,1fr)}.cl .res{order:-1;top:-20px;z-index:3;padding:12px 16px}.cl .res .big{font-size:32px}}
+</style>
+<div class="in">
+<h2>Калькулятор праздника</h2>
+<div class="cl">
+<div>
+<div class="ctls">
+<div class="ctl" style="flex-basis:100%"><span>Формат</span><div class="seg" data-k="c.f" role="group" aria-label="Формат"><button type="button" data-v="simple" aria-pressed="false">Просто игра</button><button type="button" data-v="ext" aria-pressed="true">Расширенный</button><button type="button" data-v="prem" aria-pressed="false">Премиум</button><button type="button" data-v="mini" aria-pressed="false">Мини</button><button type="button" data-v="maxi" aria-pressed="false">Макси</button></div></div>
+<div class="ctl"><span>Участников игры</span><div class="step" data-k="c.n" data-min="2" data-max="40" data-v="10" data-pl="человек|человека|человек"><button type="button" data-d="-1" aria-label="Меньше участников">−</button><output>10</output><button type="button" data-d="1" aria-label="Больше участников">+</button></div></div>
+<div class="ctl"><span>Гостей всего, со взрослыми</span><div class="step" data-k="c.g" data-min="2" data-max="60" data-v="14" data-pl="гость|гостя|гостей"><button type="button" data-d="-1" aria-label="Меньше гостей">−</button><output>14</output><button type="button" data-d="1" aria-label="Больше гостей">+</button></div></div>
+<div class="ctl"><span>День</span><div class="seg" data-k="c.d" role="group" aria-label="День"><button type="button" data-v="wd" aria-pressed="false">Будни</button><button type="button" data-v="we" aria-pressed="true">Выходные</button></div></div>
+<div class="ctl"><span>Где играем</span><div class="seg" data-k="c.w" role="group" aria-label="Где играем"><button type="button" data-v="cafe" aria-pressed="true">В кафе</button><button type="button" data-v="away" aria-pressed="false">На выезде</button></div></div>
+<div class="ctl" id="c-hours"><span>Аренда зала</span><div class="step" data-k="c.h" data-min="0" data-max="6" data-v="2" data-u=" ч" data-zero="без аренды"><button type="button" data-d="-1" aria-label="Меньше часов">−</button><output>2</output><button type="button" data-d="1" aria-label="Больше часов">+</button></div></div>
+<div class="ctl"><span>VR сверх пакета</span><div class="step" data-k="c.vr" data-min="0" data-max="12" data-v="0" data-u=" ч в шлеме" data-zero="не нужно"><button type="button" data-d="-1" aria-label="Меньше VR">−</button><output>0</output><button type="button" data-d="1" aria-label="Больше VR">+</button></div></div>
+</div>
+<label class="chk"><input type="checkbox" data-k="c.x2"> Программа с доплатой 2 000 ₽ (Роблокс, Лабубу, Челлендж-пати, Цветная вечеринка, А4 челлендж)</label>
+<label class="chk"><input type="checkbox" data-k="c.x5"> Версия на 90 минут, +5 000 ₽ (К-поп, Аниме, Игра в кальмара)</label>
+</div>
+<div class="res" aria-live="polite"><small id="c-fmt">Расширенный</small><span class="big" id="c-sum">0 ₽</span><span class="sub" id="c-per"></span><ul class="rl" id="c-lines"></ul><div class="rn" id="c-notes"></div>
+<div class="cpy"><button class="btn" type="button" id="cpy">Скопировать расчёт</button><span class="sub" id="cpyMsg"></span></div><textarea id="cpyBox" readonly hidden aria-label="Текст расчёта"></textarea></div>
+</div>
+<p class="note" style="margin-top:14px">Расчёт примерный, по ценам меню. Итог подтвердит администратор.</p>
+</div>
+</section>
+
+<section class="slide" id="kompanii" data-name="Компаниям и школам" aria-label="Для компаний и школ">
+<style>
+.cap{display:grid;gap:9px;margin-top:6px}
+.cr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;font-size:15px}
+.cr .bar{height:22px;background:var(--line);border-radius:4px;position:relative}
+.cr .bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--ink-2);transition:width .3s,background .3s}
+.cr.fit .bar i{background:var(--coral)}
+.cr.inf .bar i{background:repeating-linear-gradient(90deg,var(--coral) 0 10px,transparent 10px 14px)}
+.cr b{text-align:right;white-space:nowrap}
+.cr.dim{color:#6E7D92}
+.uses{display:grid;gap:10px;margin-top:18px}
+.uses .card{padding:14px 16px}
+@media(max-width:480px){.cr{grid-template-columns:minmax(0,1fr) 4.2em}.cr .bar{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="in two">
+<div>
+<h2>Для компаний, классов и корпоративов</h2>
+<p class="lead">Можно занять и 6 человек, и 120. Квесты и программы выезжают к вам: в школу, офис или на любую вашу площадку, без доплаты за аренду кафе.</p>
+<div class="uses">
+<div class="card"><h3>Класс на 25 человек</h3><p style="margin-top:6px">Уэнсдэй, Зомби пати, Тайны Гравити Фоллз, Квестории или городской квест командами.</p></div>
+<div class="card"><h3>Корпоратив на 50-100</h3><p style="margin-top:6px">Детективы «Серпентайн» (13+) и «Преступление века» (18+), Квестории до 120 человек.</p></div>
+<div class="card"><h3>Тимбилдинг на улице</h3><p style="margin-top:6px">Городские квесты: 6 000 ₽ за команду, число команд не ограничено.</p></div>
+</div>
+</div>
+<div class="card">
+<h3>Сколько игроков вмещает одна игра</h3>
+<div class="ctls" style="margin:14px 0"><div class="ctl"><span>Вас</span><div class="step" data-k="co.n" data-min="2" data-max="150" data-v="25" data-big="20" data-pl="человек|человека|человек"><button type="button" data-d="-1" aria-label="Меньше">−</button><output>25</output><button type="button" data-d="1" aria-label="Больше">+</button></div></div><p class="cnt" id="co-cnt" style="align-self:end;margin:0 0 8px"></p></div>
+<div class="cap" id="cap"></div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="partnery" data-name="Партнёрам" aria-label="Для партнёров">
+<style>
+.pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.pf .card{padding:14px 16px}
+.pf b{display:block;font:800 clamp(22px,2.4vw,30px)/1.1 Unbounded,sans-serif}
+.pf span{font-size:14px;color:var(--ink-2)}
+.lad{display:grid;gap:7px;margin-top:12px}
+.lr{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 5.6em;gap:10px;align-items:center;font-size:14px}
+.lr .bar{height:18px;position:relative}
+.lr .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border:2px solid var(--ink);border-radius:3px}
+.lr.top .bar i{background:var(--coral)}
+.lr b{text-align:right;white-space:nowrap}
+#mon5{bottom:-12px;right:-6px}
+@media(max-width:480px){.lr{grid-template-columns:minmax(0,1fr) 5.4em}.lr .bar{grid-column:1/-1;grid-row:2}.pf{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in">
+<h2>Чек от 700 ₽ до 62 000 ₽ под одной крышей</h2>
+<p class="lead">Квесткафе продаёт и полчаса в VR-шлеме, и праздник на 4 часа. Можно прийти на полчаса поиграть, а вернуться уже на день рождения.</p>
+<div class="two" style="margin-top:6px">
+<div class="pf">
+<div class="card"><b>9</b><span>направлений: аренда, квесткомнаты, VR, Квестории, программы, квесты по кафе, детективы, город, под ключ</span></div>
+<div class="card"><b id="p-games">36</b><span>игр и программ в меню</span></div>
+<div class="card"><b>3 площадки</b><span>кафе, выезд к клиенту, улицы города</span></div>
+<div class="card"><b>эксклюзив</b><span>«Квестории» во Владивостоке, 30+ сценариев до 120 игроков</span></div>
+<div class="card"><b>2 цены</b><span>будни и выходные, у аренды и пакетов</span></div>
+<div class="card"><b>5 ступеней</b><span>пакета: просто игра, расширенный, премиум, «Мини», «Макси»</span></div>
+</div>
+<div class="card" style="position:relative">
+<button class="mon" id="mon5" data-m="5" type="button" aria-label="Пиксельный монстр"><i data-s="monster" data-px="3"></i></button>
+<h3>Лестница цен, минимальный чек</h3>
+<div class="lad" id="lad"></div>
+<p class="note" style="margin-top:10px">Шкала логарифмическая, иначе дешёвые позиции не видны.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="slide" id="bron" data-name="Бронь" aria-label="Забронировать">
+<style>
+.bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.ct{display:grid;gap:12px;margin-top:20px}
+.ct div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;font-size:17px}
+.ct span{color:var(--ink-2)}
+.ct b{overflow-wrap:anywhere}
+.bk .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.tally{display:flex;gap:8px;margin:12px 0}
+.tally i{opacity:.25}.tally i.on{opacity:1}
+@media(max-width:860px){.bk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="in bk">
+<div>
+<h2>Забронировать праздник</h2>
+<p class="lead">Позвоните или напишите: подскажем программу и свободное время.</p>
+<div class="ct">
+<div><span>Телефон</span><b id="b-phone"></b></div>
+<div><span>Адрес</span><b id="b-addr"></b></div>
+<div><span>Квестории</span><b><a href="https://vlad.questoria.ru" target="_blank" rel="noopener">vlad.questoria.ru</a></b></div>
+</div>
+<p class="note" style="margin-top:10px">Телефон и адрес здесь образец.</p>
+<div class="acts"><a class="btn go" href="#kalkulyator" data-go="kalkulyator">Посчитать праздник</a><a class="btn" href="#kviz" data-go="kviz">Пройти квиз</a><a class="btn" href="#start" data-go="start">В начало</a></div>
+</div>
+<div class="res">
+<small>Ваш расчёт</small><span class="big" id="b-sum" style="font-size:clamp(28px,3.6vw,44px)">0 ₽</span><span class="sub" id="b-how"></span>
+<p class="sub" style="margin-top:18px">Пойманные монстры</p>
+<div class="tally" id="tally"></div>
+<p class="sub" id="b-mon"></p>
+<p class="sub" style="margin-top:16px">Цены по меню Квесткафе, ноябрь 2026.</p>
+</div>
+</div>
+</section>
+
+</main>
+<nav class="nav" aria-label="Навигация по слайдам">
+<button class="arr" id="prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 0h1v1H4zM3 1h1v1H3zM2 2h1v1H2zM1 3h1v2H1zM2 5h1v1H2zM3 6h1v1H3zM4 7h1v1H4z" fill="currentColor"/></svg></button>
+<div class="prog" id="prog"></div>
+<button class="arr" id="next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 6 8" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h1v1H1zM2 1h1v1H2zM3 2h1v1H3zM4 3h1v2H4zM3 5h1v1H3zM2 6h1v1H2zM1 7h1v1H1z" fill="currentColor"/></svg></button>
+<span class="keys">← → листать</span>
+</nav>
+</div>
+
+<style>
+dialog{border:3px solid var(--ink);border-radius:18px;background:var(--paper);color:var(--ink);padding:20px;box-shadow:8px 8px 0 rgba(27,52,84,.35);width:min(760px,92vw);max-height:86vh}
+dialog::backdrop{background:rgba(16,34,61,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.lvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.lvg button{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 12px;border:3px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;text-align:left}
+.lvg button.on{background:var(--ink);color:#fff}
+.lvg .pix{font-size:11px;color:var(--coral-d);white-space:nowrap}
+.lvg button.on .pix{color:var(--gold)}
+#win{text-align:center;width:min(460px,92vw)}
+#win .code{font:22px/1.4 'Press Start 2P',monospace;color:var(--coral-d);margin:16px 0;letter-spacing:.06em}
+#win i{display:inline-block;margin:0 auto}
+#toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:800;transition:.25s;pointer-events:none;z-index:50;width:max-content;max-width:min(92vw,460px);text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<dialog id="lv" aria-label="Выбор уровня"><div class="dh"><b class="pix" style="font-size:14px">Уровни</b><button class="hbtn" type="button" data-close>Закрыть</button></div><div class="lvg" id="lvg"></div></dialog>
+<dialog id="win" aria-label="Все монстры пойманы"><i data-s="monster" data-px="7"></i><h3 style="margin-top:14px;font-size:22px">Все 5 монстров пойманы!</h3><p style="margin-top:8px">Ваше кодовое слово:</p><p class="code" id="code"></p><p>Назовите его администратору при бронировании.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><button class="btn go" type="button" data-close>Ура!</button><button class="btn" type="button" id="again">Сыграть ещё раз</button></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const rub=n=>fmt(n)+' ₽';
+const pl=(n,f)=>{const [a,b,c]=f.split('|'),m=n%100,d=n%10;return m>10&&m<20?c:d===1?a:d>1&&d<5?b:c};
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CONTACT={phone:'+7 (999) 000-00-00',addr:'Владивосток, ул. Примерная, 1'};
+const CODE='ПИКСЕЛЬ';
+
+/* пиксельные спрайты */
+const PAL={K:'#1B3454',A:'#1B3454',W:'#FFFFFF',R:'#E0413C',Y:'#F4C542',y:'#C9971F',O:'#E8592F',P:'#FAB997',B:'#8A5A2B',G:'#AEB9C7',L:'#8FD3F0',M:'#3E6FB0'};
+const SPR={
+monster:['..A.....A..','...A...A...','..RRRRRRR..','.RRRRRRRRR.','RRWWRRRWWRR','RRWKRRRWKRR','RRRRRRRRRRR','RRRKKKKKRRR','.RRRRRRRRR.','.RR..R..RR.'],
+monster2:['..A.....A..','...A...A...','..RRRRRRR..','.RRRRRRRRR.','RRWWRRRWWRR','RRWKRRRWKRR','RRRRRRRRRRR','RRRKKKKKRRR','.RRRRRRRRR.','..RR.R.RR..'],
+coin:['..yyyy..','.yYYYYy.','yYWYYYYy','yYYYyYYy','yYYYyYYy','yYYYYYYy','.yYYYYy.','..yyyy..'],
+key:['.yyy.........','y...y........','y...yYYYYYYYY','y...y....Y.Y.','.yyy.........'],
+hour:['BBBBBBB','.B...B.','.BYYYB.','..BYB..','...B...','..B.B..','.B.Y.B.','.BYYYB.','BBBBBBB'],
+vr:['.KKKKKKKKKK.','KMMMMMMMMMMK','KMLLMMMMLLMK','KMLLMMMMLLMK','KMMMMKKMMMMK','.KKKK..KKKK.'],
+magn:['..KKKK...','.KLLLLK..','KLWLLLLK.','KLLLLLLK.','KLLLLLLK.','.KLLLLK..','..KKKKB..','......BB.','.......BB'],
+cake:['....O.....','....Y.....','....L.....','.RRRRRRRR.','.PWPPWPPW.','.OOOOOOOO.','.PPPPPPPP.','.OOOOOOOO.','BBBBBBBBBB'],
+pin:['..RRR..','.RRRRR.','RRRWRRR','RRWWWRR','RRRWRRR','.RRRRR.','..RRR..','...R...','...R...','.KKKKK.'],
+gamepad:['..KKKKKKKK..','.KGGGGGGGGK.','KGGKGGGGRGGK','KGKKKGGRGRGK','KGGKGGGGRGGK','.KKK....KKK.'],
+house:['....KK....','...KOOK...','..KOOOOK..','.KOOOOOOK.','KKKKKKKKKK','.KPPPPPPK.','.KPBBPLLK.','.KPBBPLLK.','.KPBBPPPK.','.KKKKKKKK.'],
+mask:['.KKKKKKKK.','KPPPPPPPPK','KPKKPPKKPK','KPPPPPPPPK','KPKPPPPKPK','.KPKKKKPK.','..KKKKKK..'],
+gift:['..RR.RR..','...RRR...','OOOORPPPP','OOOORPPPP','RRRRRRRRR','OOOORPPPP','OOOORPPPP','OOOORPPPP'],
+rocket:['....R....','...GWG...','...GLG...','..GGGGG..','..GGMGG..','.RGGGGGR.','RRGGGGGRR','...OYO...','....O....'],
+star:['....Y....','....Y....','...YYY...','YYYYYYYYY','.YYYyYYY.','..YYYYY..','..YY.YY..','.YY...YY.','YY.....YY'],
+chart:['.........','......RR.','......RR.','...OO.RR.','...OO.RR.','YY.OO.RR.','YY.OO.RR.','KKKKKKKKK']
+};
+const rects=(n,p)=>{let s='';SPR[n].forEach((row,y)=>{let x=0;while(x<row.length){const ch=row[x];if(ch==='.'){x++;continue}let e=x;while(e<row.length&&row[e]===ch)e++;s+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${(p&&p[ch])||PAL[ch]}"/>`;x=e}});return s};
+const spr=(n,px)=>{const r=SPR[n],w=r[0].length,h=r.length;return `<svg class="px" viewBox="0 0 ${w} ${h}" width="${w*px}" height="${h*px}" shape-rendering="crispEdges" aria-hidden="true">${rects(n)}</svg>`};
+const paint=(root=document)=>$$('[data-s]',root).forEach(el=>{if(el.dataset.done)return;el.innerHTML=spr(el.dataset.s,+(el.dataset.px||3));el.dataset.done=1});
+
+/* сцена на первом слайде */
+const scene=()=>{const sv=$('#scene');const SC={A:'#FAB997',K:'#0E1B33'};let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let s='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#132747"/><stop offset="1" stop-color="#2B4D7E"/></linearGradient></defs><rect width="128" height="96" fill="url(#sky)"/>';
+for(let i=0;i<28;i++){const x=Math.floor(rnd()*126),y=Math.floor(rnd()*56);s+=`<rect${i%4?'':' class="tw"'} style="animation-delay:${(rnd()*2).toFixed(2)}s" x="${x}" y="${y}" width="1" height="1" fill="${i%3?'#FFF1D6':'#F4C542'}"/>`}
+s+='<circle cx="86" cy="16" r="7" fill="#FAB997"/><rect x="83" y="13" width="2" height="2" fill="#E89A76"/><rect x="88" y="18" width="2" height="1" fill="#E89A76"/>';
+const item=(n,x,y,d)=>`<g transform="translate(${x} ${y})"><g class="bob" style="animation-delay:${d}s">${rects(n,SC)}</g></g>`;
+s+=item('key',8,10,0)+item('vr',40,22,.3)+item('magn',108,6,.6)+item('gamepad',10,40,.9)+item('hour',64,38,.2)+item('cake',106,44,.5);
+for(let i=0;i<5;i++)s+=item('coin',26+i*16,58,i*.15);
+s+='<rect x="0" y="84" width="128" height="12" fill="#D6AF3F"/><rect x="0" y="84" width="128" height="1" fill="#F4C542"/><rect x="0" y="90" width="128" height="1" fill="#B48E24"/>';
+for(let x=0;x<128;x+=8)s+=`<rect x="${x}" y="85" width="1" height="5" fill="#B48E24"/><rect x="${x+4}" y="91" width="1" height="5" fill="#B48E24"/>`;
+s+=`<g transform="translate(6 74)"><g class="walk"><g class="f1">${rects('monster',SC)}</g><g class="f2">${rects('monster2',SC)}</g></g></g>`;
+sv.innerHTML=s};
+
+/* данные меню */
+const FM={prog:['Программа','star'],cafe:['Квест по кафе','rocket'],room:['Квесткомната','key'],vr:['VR','vr'],qst:['Квестория','mask'],det:['Детектив','magn'],city:['Городской квест','pin']};
+const W0={prog:['cafe','away'],cafe:['cafe','away'],room:['cafe'],vr:['cafe'],qst:['cafe','away'],det:['cafe','away'],city:['city']};
+const CAT=[
+['MR BEAST шоу','prog',[8],0,'60 мин','пакет от 10 чел','','Испытания и подписчики: тренды, крестики-нолики, «угадай мемлодию», сюрприз-бокс, челленджи и танцы.','move fandom'],
+['Вечеринка 2026','prog',[7],0,'60 мин','пакет от 10 чел','','Командное соревнование по трендам: видеоинтерактивы, челленджи, викторина, музыка и танцы.','move'],
+['K-POP битва + Охотницы на демонов','prog',[12],0,'60 или 90 мин','пакет от 10 чел','90 мин +5 000 ₽','Танцы, караоке, викторина и задания по аниме «K-pop-охотницы на демонов».','move fandom'],
+['Блогерская вечеринка','prog',[7],0,'60 мин','пакет от 10 чел','','Угадать знаменитость по нейросетям, мемасики, стикер-дэнс, челленджи и танцы сосисок.','move'],
+['Челлендж-пати 2026','prog',[8],0,'60 мин','пакет от 10 чел','+2 000 ₽','Станции с челленджами: ящик наощупь, угадай напиток, шагодувы, кнопочный бой.','move'],
+['Лабубу','prog',[7,13],0,'60 мин','пакет от 10 чел','+2 000 ₽','Найди Лабубу, Лабу-мемы, Лабу-йога, Мемори, Моталочки и Лабу-прятки.','move fandom'],
+['Супер-стар','prog',[7,14],0,'60 мин','пакет от 10 чел','','Телешоу, где звёзды сами дети: кухня, вокал, танцы, кино и импровизация.','move'],
+['Аниме','prog',[11],[4,20],'60 или 90 мин','пакет от 10 чел','90 мин +5 000 ₽','Подвижные задания с героями Миядзаки, One Piece и Наруто.','fandom move'],
+['Игра в кальмара-2','prog',[8,14],[4,20],'60 или 90 мин','пакет от 10 чел','90 мин +5 000 ₽','Без жестокости: обхитрить Куклу, дворовые игры, стеклянный мост. До финала доходят только вместе.','fandom logic'],
+['Роблокс','prog',[7,14],0,'60 мин','пакет от 10 чел','+2 000 ₽','Режимы «Радужные друзья», Doors и Adopt Me, видеоинтерактивы и подвижные игры.','fandom move'],
+['Уэнсдэй','prog',[7,14],[4,40],'60 мин','пакет от 10 чел','','Монстр в Неверморе: библиотека, лодочный турнир, бал и лаборатория. Две версии под разный возраст.','fandom roles'],
+['Зомби пати','prog',[7,14],[4,40],'60 мин','пакет от 10 чел','','Сбой в секретной лаборатории: зомби, музыкальные битвы и антидот. И страшно, и весело.','scary move'],
+['А4 челлендж','prog',[9],[4,12],'60 мин','пакет от 10 чел','+2 000 ₽','Челленджи, челленджи и ещё раз челленджи.','move'],
+['Хогвартс Туса','prog',[7,13],[4,15],'60 мин','пакет от 10 чел','','Заклинание забвения на тусовке учеников. По карте мародёров снимаете чары комнату за комнатой.','fandom logic'],
+['Цветная вечеринка','prog',[5,9],[4,20],'60 мин','пакет от 10 чел','+2 000 ₽','Для малышей: челленджи, видео и танцы, серебряная вечеринка.','move'],
+['Бравл Старс','prog',[7],[4,15],'60 мин','пакет от 5 чел','','Видео-вопросы, загадки, танцы и задания с дополненной реальностью и датчиками движения.','fandom move'],
+['Хагги Ваги','prog',[7],[4,15],'60 мин','пакет от 10 чел','','На фабрике игрушек не стоит появляться после восьми вечера. Но раз уж пришли...','scary fandom'],
+['Один из нас','cafe',[8],[4,12],'60 мин','пакет от 5 чел','','Космос: восстановите корабль и найдите предателя.','logic roles'],
+['Супершпионы','cafe',[9],[4,15],'60 мин','пакет от 5 чел','','Информатор сбежал. Его новый адрес откроется после всех испытаний.','logic'],
+['Спаси мир от Изнанки','cafe',[8],[4,15],'60 мин','пакет от 10 чел','+2 000 ₽','Изнанка, демогоргоны и Векна, шифры и командные задания.','scary fandom logic'],
+['Тайны Гравити Фоллз','cafe',[10],[2,30],'80 мин','пакет от 5 чел','','Детектив: пропало изобретение, Зус и Венди стали восковыми статуями.','logic fandom'],
+['Частная школа','room',[7],[2,6],'60 или 90 мин','4 000-6 000 ₽','','Ученики теряют память, пропал директор. Разберитесь и выберитесь.','logic'],
+['Сокровища Майя','room',[7],[2,6],'60 или 90 мин','4 000-6 000 ₽','','Храм майя и ловушки древнего племени.','logic'],
+['Майнкрафт','room',[7],[2,6],'60 или 90 мин','4 000-6 000 ₽','','Найдите «фонарь мира». В версии «Выживание» ещё и Эндер Дракон.','logic fandom'],
+['Кукольный дом','vr',[12],[2,4],'до 60 мин','4 000-4 500 ₽','','VR-хоррор, часть 1 трилогии «История Эми».','scary'],
+['Тюрьма','vr',[12],[2,4],'до 60 мин','4 000-4 500 ₽','','VR-хоррор, часть 2: плен доктора Джейкоба.','scary'],
+['Лаборатория','vr',[12],[2,4],'до 60 мин','4 000-4 500 ₽','','VR-хоррор, часть 3: секретный комплекс.','scary logic'],
+['VR-игры в шлемах','vr',[0],[1,6],'30 или 60 мин','700 / 1 200 ₽ за шлем','','Больше 100 игр: гонки, горки, шутеры, головоломки, симуляторы.','fandom move'],
+['Остаться в живых','qst',[8],[6,120],'90-120 мин','от 10 000 ₽','','Крафт, ресурсы и тайна острова с инопланетянами.','roles logic'],
+['Школа магии','qst',[8],[6,120],'90-120 мин','от 10 000 ₽','','Факультеты Огня и Воды и школа на месте драконьего леса.','roles fandom'],
+['Ночь в музее','qst',[11],[7,120],'120 мин','от 10 000 ₽','','Ночью экспонаты покидают витрины.','roles'],
+['Где-то на Диком Западе','qst',[11],[7,120],'120 мин','от 10 000 ₽','','Ковбои, шериф, индейцы и убийство певицы.','roles logic'],
+['Убийство в галерее Серпентайн','det',[13],[2,100],'90 мин','команды по 2-5','','Лондон, 2002: ограбление галереи и мёртвый художник.','logic roles'],
+['Преступление века','det',[18],[2,100],'90 мин','команды по 2-5','','Дом миллионера, украденные изумруды и мёртвая съёмочная группа.','logic roles scary'],
+['Сокровища Владивостока','city',[9],[2,null],'60-120 мин','6 000 ₽ за команду','','Гонка за кладом по центру, старт у «Океана».','logic move'],
+['Обитель Зла','city',[9],[2,null],'2-3 км','6 000 ₽ за команду','','Город захватили зомби, ищем антидот. Старт от Квесткафе.','scary move']
+].map(([n,f,a,p,d,pr,x,s,t])=>({n,f,a:[a[0],a[1]??null],p:p||null,d,pr,x,s,t:t.split(' '),w:W0[f]}));
+const ageOK=(it,a)=>a>=it.a[0]&&(it.a[1]==null||a<=it.a[1]);
+const nOK=(it,n)=>!it.p||(n>=it.p[0]&&(it.p[1]==null||n<=it.p[1]));
+const ageTxt=it=>it.a[0]?(it.a[1]?`${it.a[0]}-${it.a[1]} лет`:`${it.a[0]}+`):'';
+const plTxt=it=>it.p?(it.p[1]?`${it.p[0]}-${it.p[1]} игроков`:`от ${it.p[0]} в команде`):'';
+const card=(it,why)=>`<article class="card it"><div class="ih"><i data-s="${FM[it.f][1]}" data-px="3"></i><span class="tag">${FM[it.f][0]}</span></div><h3>${it.n}</h3><div class="tags">${ageTxt(it)?`<span class="tag age">${ageTxt(it)}</span>`:''}${plTxt(it)?`<span class="tag">${plTxt(it)}</span>`:''}<span class="tag">${it.d}</span></div><p>${why||it.s}</p><p class="pr">${it.pr}${it.x?`, ${it.x}`:''}</p></article>`;
+
+/* состояние и контролы */
+const S={},R=[];const upd=()=>R.forEach(f=>f());
+const showStep=el=>{const k=el.dataset.k,v=S[k],o=$('output',el);let t;if(v===0&&el.dataset.zero)t=el.dataset.zero;else if(el.dataset.top&&v===+el.dataset.max)t=el.dataset.top;else t=v+(el.dataset.u||'')+(el.dataset.pl?' '+pl(v,el.dataset.pl):'');o.textContent=t};
+const setStep=(k,v)=>{const el=$(`.step[data-k="${k}"]`);S[k]=v;if(el)showStep(el)};
+const setSeg=(k,v)=>{S[k]=v;$$(`.seg[data-k="${k}"] button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
+$$('.step').forEach(el=>{const k=el.dataset.k,mn=+el.dataset.min,mx=+el.dataset.max,big=+(el.dataset.big||1e9);S[k]=+el.dataset.v;showStep(el);
+el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=+b.dataset.d,v=S[k];const st=d>0?(v>=big?5:1):(v>big?5:1);S[k]=Math.max(mn,Math.min(mx,v+d*st));showStep(el);upd()})});
+$$('.seg').forEach(el=>{const k=el.dataset.k;S[k]=($('[aria-pressed=true]',el)||$('button',el)).dataset.v;el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSeg(k,b.dataset.v);upd()})});
+$$('input[type=checkbox][data-k]').forEach(c=>{S[c.dataset.k]=c.checked;c.addEventListener('change',()=>{S[c.dataset.k]=c.checked;upd()})});
+
+/* аренда */
+R.push(()=>{const g=S['a.g'],h=S['a.h'],we=S['a.d']==='we',two=g>15,r=two?(we?4000:3500):(we?2200:1800);$('#a-hall').textContent=two?'Нужны оба зала':'Подойдёт 1 зал';$('#a-sum').textContent=rub(r*h);$('#a-how').textContent=`${two?'2 зала':'1 зал'}: ${h} ч × ${fmt(r)} ₽`});
+
+/* квесткомнаты */
+const ROOMS=[['Частная школа','key','В загородной школе ученики и учителя теряют память, а теперь пропал и новый директор. Выясните, что здесь происходит, и успейте выбраться.','90 минут: «режиссёрская» версия, в ней больше заданий.'],
+['Сокровища Майя','hour','Мексика, храм майя и, похоже, очень плохая охрана. Внутрь вы попали. Теперь выберитесь и обойдите ловушки, которыми древнее племя окружило свои драгоценности.','90 минут: расширенная версия.'],
+['Майнкрафт','gamepad','Майнкрафт в реальности: найдите «фонарь мира» и верните свет во вселенную игры. Опасности, поиск ресурсов, крафт предметов.','90 минут: версия «Выживание». Сразиться с Крипером и Эндер Драконом, найти яйцо дракона.']];
+let rAdd=0;$$('input[name=radd]').forEach(r=>r.addEventListener('change',()=>{rAdd=+r.value;upd()}));
+R.push(()=>{const q=ROOMS[+S['r.q']],t=S['r.t'],p=S['r.p'],b=t==='90'?[5000,6000]:[4000,5500],ex=Math.max(0,p-4)*1000;
+const ic=$('#r-ico');if(ic.dataset.s!==q[1]){ic.dataset.s=q[1];delete ic.dataset.done;paint(ic.parentNode)}
+$('#r-name').textContent=q[0];$('#r-text').textContent=q[2];$('#r-90').textContent=q[3];
+$('#r-sum').textContent=`${fmt(b[0]+ex+rAdd)}-${fmt(b[1]+ex+rAdd)} ₽`;
+$('#r-how').textContent=[`${t} мин для 2-4 игроков`,ex?`+${fmt(ex)} ₽ за ${p===5?'5-го':'5-го и 6-го'}`:'',rAdd?`+${fmt(rAdd)} ₽ дополнения`:''].filter(Boolean).join(', ')});
+
+/* VR */
+$('#genres').innerHTML=['RPG','Аркада','Горки','Гонки','Головоломки','Кино','Квесты','Приключения','Симуляторы','Спорт','Хоррор','Шутеры','Экшен'].map(g=>`<span class="tag">${g}</span>`).join('');
+R.push(()=>{const h=S['v.h'],m=S['v.t']==='30',r=m?700:1200;$('#v-sum').textContent=rub(h*r);$('#v-how').textContent=`${h} ${pl(h,'шлем|шлема|шлемов')} × ${fmt(r)} ₽ за ${m?'30 минут':'час'}`});
+
+/* пакеты */
+const PK=[['simple','Просто игра',7000,[10000,11000],1000,['развлекательная программа или квест']],
+['ext','Расширенный',8000,[11000,12000],1100,['программа или квест','тематическое видеоприглашение','дипломы участникам','антураж']],
+['prem','Премиум',null,[17000,17000],1700,['квест или программа с ведущими','фотограф на время игры','именные видеоприглашения','дипломы и антураж','миниквиз про именинника']],
+['mini','Под ключ «Мини»',null,[30000,32500],0,['3 часа в зале','1 час игр на выбор','ведущий, VR, игра про именинника','приглашения, дипломы, реквизит']],
+['maxi','Под ключ «Макси»',null,[58000,62000],0,['4 часа в зале','вдвое больше игр','серебряное шоу и фотограф','всё из «Мини»']]];
+R.push(()=>{const we=S['pk.d']==='we'?1:0;$('#pks').innerHTML=PK.map(([k,n,p5,p10,ex,li])=>`<div class="card pk${k==='prem'?' hot':''}"><h3>${n}</h3><div class="pp">${rub(p10[we])}<small>до 10 человек, около ${fmt(p10[we]/10)} ₽ на каждого</small></div><div class="meter" aria-hidden="true"><i style="width:${(p10[we]/62000*100).toFixed(1)}%"></i></div><ul class="list">${li.map(x=>`<li>${x}</li>`).join('')}</ul><p class="more">${p5?`до 5 человек: ${rub(p5)}<br>`:''}${ex?`+${rub(ex)} за каждого сверх 10`:'<a href="#pod-klyuch" data-go="pod-klyuch">что входит</a>'}</p><button class="btn" type="button" data-pack="${k}">Посчитать</button></div>`).join('')});
+
+/* каталог */
+let fF='all';
+$('#fl').innerHTML=[['all','Все'],...Object.entries(FM).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k==='all'}">${t}</button>`).join('');
+$('#fl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fF=b.dataset.f;$$('#fl button').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
+R.push(()=>{const a=S['k.a'],n=S['k.n'];const L=CAT.filter(it=>(fF==='all'||it.f===fF)&&ageOK(it,a)&&nOK(it,n));
+$('#cnt').innerHTML=`Подходит <b>${L.length}</b> из ${CAT.filter(it=>fF==='all'||it.f===fF).length}`;
+$('#its').innerHTML=L.length?L.map(it=>card(it)).join(''):'<div class="empty">Ничего не нашлось. Попробуйте другой возраст, другое число игроков или формат «Все».</div>';paint($('#its'))});
+
+/* детективы: город */
+R.push(()=>{const t=S['ct.t'],s=S['ct.s'];$('#ct-sum').textContent=rub(t*6000+(s?t*1000:0));$('#ct-how').textContent=`${t} ${pl(t,'команда|команды|команд')} × 6 000 ₽${s?` + сопровождающий ${t} × 1 000 ₽`:''}`});
+
+/* квиз */
+const QZ=[['Кто будет играть?',[['Дети 5-7 лет',{a:6}],['Дети 8-11 лет',{a:9}],['Подростки 12-17',{a:14}],['Взрослые',{a:18}]]],
+['Сколько человек?',[['2-6',{n:4}],['7-15',{n:10}],['16-40',{n:25}],['Больше 40',{n:60}]]],
+['Что нравится больше всего?',[['Загадки и шифры',{t:'logic'}],['Танцы, тренды, движ',{t:'move'}],['Когда страшно',{t:'scary'}],['Роли и интриги',{t:'roles'}],['Любимые игры и сериалы',{t:'fandom'}]]],
+['Где удобнее играть?',[['В Квесткафе',{w:'cafe'}],['У себя: дома, в школе, в офисе',{w:'away'}],['На улицах города',{w:'city'}]]]];
+const TL={logic:'любите загадки',move:'любите движ и танцы',scary:'хочется пощекотать нервы',roles:'любите роли и интриги',fandom:'по любимой игре или сериалу'};
+const WL={cafe:'играть можно в Квесткафе',away:'можно провести у вас',city:'на улицах города'};
+let qi=0,qa={};
+const quiz=()=>{const box=$('#qz');const bar=`<div class="qbar" aria-hidden="true">${QZ.map((_,i)=>`<i class="${i<qi?'on':''}"></i>`).join('')}</div>`;
+if(qi<QZ.length){const [q,o]=QZ[qi];box.innerHTML=`${bar}<p class="pix note">Вопрос ${qi+1} из ${QZ.length}</p><p class="qq">${q}</p><div class="qo">${o.map((x,i)=>`<button class="btn" type="button" data-qo="${i}">${x[0]}</button>`).join('')}</div>${qi?'<div class="qact"><button class="hbtn" type="button" data-qb>Назад</button></div>':''}`;return}
+const sc=it=>(it.t.includes(qa.t)?3:0)+(it.t[0]===qa.t?1:0)+(it.w.includes(qa.w)?2:-4)+(it.p?0:-1);
+let L=CAT.filter(it=>ageOK(it,qa.a)&&nOK(it,qa.n)).map(it=>[sc(it),it]).sort((x,y)=>y[0]-x[0]).filter(x=>x[0]>0).slice(0,3);
+const why=it=>{const w=[`по возрасту подходит`];if(it.p)w.push(`вмещает ${qa.n>=60?'больше 40':qa.n===25?'16-40':qa.n===10?'7-15':'2-6'} человек`);if(it.t.includes(qa.t))w.push(TL[qa.t]);if(it.w.includes(qa.w))w.push(WL[qa.w]);return 'Почему: '+w.join(', ')+'.'};
+box.innerHTML=`${bar}<p class="qq">${L.length?'Вам подойдёт':'Точного совпадения нет'}</p>`+(L.length?`<div class="qr">${L.map(([,it])=>`<div class="card"><i data-s="${FM[it.f][1]}" data-px="4"></i><h3>${it.n}</h3><div class="tags"><span class="tag">${FM[it.f][0]}</span><span class="tag">${it.pr}</span></div><p class="why">${why(it)}</p></div>`).join('')}</div>`:'<p class="lead">Под такие условия в меню ничего не нашлось. Загляните в каталог или позвоните администратору: подберут вариант.</p>')+`<div class="qact"><button class="btn" type="button" data-qr>Пройти заново</button><a class="btn go" href="#kalkulyator" data-go="kalkulyator">Посчитать праздник</a><a class="btn" href="#katalog" data-go="katalog">Открыть каталог</a></div>`;paint(box)};
+$('#qz').addEventListener('click',e=>{const o=e.target.closest('[data-qo]');if(o){Object.assign(qa,QZ[qi][1][+o.dataset.qo][1]);qi++;quiz();return}if(e.target.closest('[data-qb]')){qi--;quiz();return}if(e.target.closest('[data-qr]')){qi=0;qa={};quiz()}});
+
+/* калькулятор */
+const PN={simple:0,ext:1,prem:2,mini:3,maxi:4};let last={tot:0,txt:'',how:''};
+R.push(()=>{const f=S['c.f'],P=PK[PN[f]],we=S['c.d']==='we'?1:0,n=S['c.n'],away=S['c.w']==='away',full=f==='mini'||f==='maxi';let g=S['c.g'];if(g<n){g=n;setStep('c.g',g)}
+const L=[],N=[];let tot=0;const add=(t,v)=>{L.push([t,v]);tot+=v};
+const small=P[2]&&n<=5;add(`${P[1]}, ${small?'до 5':'до 10'} человек`,small?P[2]:P[3][we]);
+if(n>10){if(P[4])add(`Ещё ${n-10} × ${fmt(P[4])} ₽`,(n-10)*P[4]);else N.push('Пакет рассчитан на 10 участников, доплату за остальных уточните.')}
+if(S['c.x2'])add('Программа с доплатой',2000);if(S['c.x5'])add('Версия на 90 минут',5000);
+$('#c-hours').hidden=full||away;
+if(full){if(g>15)N.push('В пакет входит 1 зал до 15 гостей. Для компании больше нужен второй зал, доплату уточните.');if(away)N.push('Пакеты под ключ проходят в кафе.')}
+else if(away)N.push('Выезд на вашу площадку: без доплаты за аренду.');
+else{let h=S['c.h'];if(n>=7&&h<1){h=1;setStep('c.h',1)}if(h>0){const two=g>15,r=two?(we?4000:3500):(we?2200:1800);add(`Аренда: ${two?'2 зала':'1 зал'}, ${h} ч × ${fmt(r)} ₽`,r*h)}if(n>=7)N.push('От 7 игроков аренда оплачивается и на время игры.')}
+if(S['c.vr'])add(`VR: ${S['c.vr']} ч × 1 200 ₽`,S['c.vr']*1200);
+$('#c-fmt').textContent=`${P[1]}, ${we?'выходные':'будни'}`;$('#c-sum').textContent=rub(tot);$('#c-per').textContent=`около ${rub(tot/n)} на участника`;
+$('#c-lines').innerHTML=L.map(([t,v])=>`<li><span>${t}</span><span>${rub(v)}</span></li>`).join('');$('#c-notes').innerHTML=N.map(x=>`<p>${x}</p>`).join('');
+const how=`${P[1]}, ${n} ${pl(n,'участник|участника|участников')}, ${we?'выходные':'будни'}`;
+last={tot,how,txt:`Квесткафе, расчёт праздника\n${how}, гостей всего ${g}\n${L.map(([t,v])=>`${t}: ${rub(v)}`).join('\n')}\nИтого: ${rub(tot)}\n${N.join('\n')}\nРасчёт примерный, по меню 2026.`.trim()};
+$('#b-sum').textContent=rub(tot);$('#b-how').textContent=how});
+$('#cpy').addEventListener('click',()=>{const box=$('#cpyBox');const fail=()=>{box.hidden=false;box.value=last.txt;box.select();$('#cpyMsg').textContent='Выделите и скопируйте текст ниже'};
+try{navigator.clipboard.writeText(last.txt).then(()=>{box.hidden=true;$('#cpyMsg').textContent='Скопировано'},fail)}catch(e){fail()}});
+
+/* компании */
+const CAP=[['Квесткомната',6],['VR-шлемы',6],['Один из нас',12],['Супершпионы',15],['Хогвартс Туса',15],['Аниме, Кальмар',20],['Гравити Фоллз',30],['Уэнсдэй, Зомби пати',40],['Детективы',100],['Квестории',120],['Городские квесты',Infinity]];
+R.push(()=>{const n=S['co.n'];const k=CAP.filter(c=>c[1]>=n).length;$('#co-cnt').textContent=`подходят ${k} из ${CAP.length}`;
+$('#cap').innerHTML=CAP.map(([t,v])=>{const inf=v===Infinity,fit=v>=n;return `<div class="cr${fit?' fit':' dim'}${inf?' inf':''}"><span>${t}</span><span class="bar"><i style="width:${inf?100:Math.max(3,v/120*100).toFixed(1)}%"></i></span><b>${inf?'∞':'до '+v}</b></div>`}).join('')});
+
+/* партнёры */
+$('#p-games').textContent=CAT.length;
+const LAD=[['VR, полчаса, 1 шлем',700],['VR, час, 1 шлем',1200],['Час аренды, 1 зал',1800],['Квесткомната, 60 мин',4000],['VR-хоррор «История Эми»',4000],['Городской квест, команда',6000],['Просто игра, до 5 человек',7000],['Квестория, до 10 человек',10000],['Премиум, до 10 человек',17000],['Праздник «Мини»',30000],['Праздник «Макси», выходные',62000]];
+const lg=v=>(Math.log(v)-Math.log(400))/(Math.log(70000)-Math.log(400))*100;
+$('#lad').innerHTML=LAD.map(([t,v],i)=>`<div class="lr${i>=LAD.length-2?' top':''}"><span>${t}</span><span class="bar"><i style="width:${lg(v).toFixed(1)}%"></i></span><b>${rub(v)}</b></div>`).join('');
+
+/* бронь */
+$('#b-phone').textContent=CONTACT.phone;$('#b-addr').textContent=CONTACT.addr;$('#code').textContent=CODE;
+
+/* монстры */
+const MON=$$('.mon').length;let found=new Set();try{found=new Set(JSON.parse(localStorage.getItem('qk-mon')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('qk-mon',JSON.stringify([...found]))}catch(e){}};
+const monUI=()=>{$('#monN').textContent=`${found.size}/${MON}`;$$('.mon').forEach(b=>{b.hidden=found.has(b.dataset.m);b.classList.remove('got')});
+$('#tally').innerHTML=$$('.mon').map(b=>`<i data-s="monster" data-px="3" class="${found.has(b.dataset.m)?'on':''}"></i>`).join('');paint($('#tally'));
+$('#b-mon').textContent=found.size===MON?`Все пойманы! Кодовое слово: ${CODE}`:`Поймано ${found.size} из ${MON}. Остальные ждут на уровнях.`};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+$$('.mon').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.m;if(found.has(id))return;found.add(id);save();b.classList.add('got');$('#monN').textContent=`${found.size}/${MON}`;
+toast(found.size<MON?`Монстр пойман! ${found.size} из ${MON}`:'Все монстры пойманы!');setTimeout(monUI,460);if(found.size===MON)setTimeout(()=>$('#win').showModal(),700)}));
+$('#again').addEventListener('click',()=>{found.clear();save();monUI();$('#win').close();toast('Монстры снова спрятались')});
+
+/* колода слайдов */
+const deck=$('#deck'),slides=$$('.slide',deck),N=slides.length;let cur=-1;
+const idx=id=>slides.findIndex(s=>s.id===id);
+const go=(i,sm=true)=>{i=Math.max(0,Math.min(N-1,i));deck.scrollTo({left:i*deck.clientWidth,behavior:sm&&!rm?'smooth':'auto'});if(!sm)setCur(i)};
+$('#prog').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}" aria-label="Уровень ${i+1}: ${s.dataset.name}"></button>`).join('');
+$('#lvg').innerHTML=slides.map((s,i)=>`<button type="button" data-i="${i}"><span class="pix">УР ${i+1}</span>${s.dataset.name}</button>`).join('');
+const setCur=i=>{if(i===cur)return;cur=i;const s=slides[i];$('#lvl').textContent=`УР ${i+1}/${N}`;$('#lvlName').textContent=s.dataset.name;
+$$('#prog button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i);if(j===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+$$('#lvg button').forEach((b,j)=>b.classList.toggle('on',j===i));slides.forEach((x,j)=>x.inert=j!==i);
+$('#prev').disabled=i===0;$('#next').disabled=i===N-1;try{history.replaceState(null,'','#'+s.id)}catch(e){}};
+let raf;deck.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>setCur(Math.round(deck.scrollLeft/deck.clientWidth)))},{passive:true});
+const ro=new ResizeObserver(()=>{if(cur>=0)deck.scrollTo({left:cur*deck.clientWidth,behavior:'auto'})});ro.observe(deck);
+$('#prev').addEventListener('click',()=>go(cur-1));$('#next').addEventListener('click',()=>go(cur+1));
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+$('#lvg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('#lv').close();go(+b.dataset.i)}});
+$('#lvBtn').addEventListener('click',()=>$('#lv').showModal());
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
+$('#monBtn').addEventListener('click',()=>{const left=$$('.mon').filter(b=>!found.has(b.dataset.m)).map(b=>slides.indexOf(b.closest('.slide'))+1);toast(left.length?`Монстры прячутся на уровнях ${left.join(', ')}. Ищите за карточками!`:`Все пойманы! Кодовое слово: ${CODE}`)});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(idx(a.dataset.go))}
+const nx=e.target.closest('[data-next]');if(nx)go(cur+1);
+const pk=e.target.closest('[data-pack]');if(pk){setSeg('c.f',pk.dataset.pack);if(S['pk.d'])setSeg('c.d',S['pk.d']);upd();go(idx('kalkulyator'))}});
+document.addEventListener('keydown',e=>{if($('dialog[open]'))return;const t=e.target,tag=t.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&tag!=='BUTTON'&&tag!=='A')){e.preventDefault();go(cur+1)}
+else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}else if(e.key==='Home'){go(0)}else if(e.key==='End'){go(N-1)}});
+let wl=0;deck.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;const s=slides[cur],dn=e.deltaY>0;const can=dn?s.scrollTop+s.clientHeight<s.scrollHeight-2:s.scrollTop>1;if(can)return;e.preventDefault();const now=Date.now();if(now-wl<1000||Math.abs(e.deltaY)<12)return;wl=now;go(cur+(dn?1:-1))},{passive:false});
+addEventListener('hashchange',()=>{const i=idx(decodeURIComponent(location.hash.slice(1)));if(i>=0&&i!==cur)go(i)});
+
+/* запуск */
+paint();scene();quiz();upd();
+window.claude?.hot?.snapshot?.(()=>({found:[...found]}));
+const boot=d=>{if(d&&Array.isArray(d.found))d.found.forEach(x=>found.add(x));monUI();const i=idx(decodeURIComponent(location.hash.slice(1)));go(i>=0?i:0,false)};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
